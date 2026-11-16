@@ -1,0 +1,58 @@
+.ptpl-url {
+	display: flex;
+	align-items: center;
+	gap: 6px;
+}
+
+.ptpl-url-input {
+	flex: 1 1 auto;
+	min-width: 0;
+	font-family: Consolas, Monaco, monospace;
+	font-size: 12px;
+	color: #50575e;
+}
+
+.ptpl-table .ptpl-url {
+	min-width: 280px;
+}
+
+.ptpl-table td {
+	vertical-align: top;
+}
+
+.ptpl-table tr.ptpl-expired td {
+	color: #787c82;
+}
+
+.ptpl-meta {
+	display: block;
+	margin-top: 2px;
+	color: #787c82;
+	font-size: 12px;
+}
+
+.ptpl-inline {
+	display: inline-flex;
+	align-items: center;
+	gap: 4px;
+	margin: 0 8px 0 0;
+}
+
+.ptpl-box-link {
+	margin-bottom: 14px;
+	padding-bottom: 12px;
+	border-bottom: 1px solid #dcdcde;
+}
+
+.ptpl-box-link .ptpl-url-input {
+	width: 100%;
+}
+
+.ptpl-box-actions {
+	display: block;
+	margin-top: 4px;
+}
+
+.ptpl-revoke {
+	color: #b32d2e;
+}
