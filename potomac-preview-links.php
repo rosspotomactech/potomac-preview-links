@@ -3,7 +3,7 @@
  * Plugin Name: Potomac Preview Links
  * Plugin URI:  https://github.com/rosspotomactech/potomac-preview-links
  * Description: Share an unpublished page or post through a secret, expiring link that does not require a login. The content stays a draft.
- * Version: 1.0.0
+ * Version: 1.0.1
  * Requires at least: 5.8
  * Tested up to: 7.0.2
  * Requires PHP: 7.4
@@ -19,7 +19,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-define( 'PTPL_VERSION', '1.0.0' );
+define( 'PTPL_VERSION', '1.0.1' );
 define( 'PTPL_FILE', __FILE__ );
 define( 'PTPL_DIR', plugin_dir_path( __FILE__ ) );
 define( 'PTPL_URL', plugin_dir_url( __FILE__ ) );

@@ -69,7 +69,8 @@ final class PTPL_Front {
 	 * Preview responses are never cached, indexed, or passed on in a Referer header.
 	 */
 	public static function send_headers(): void {
-		if ( '' === self::$active ) {
+		$has_token_param = isset( $_GET['pt_preview'] ) && '' !== $_GET['pt_preview']; // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- presence check for privacy headers only.
+		if ( '' === self::$active && ! $has_token_param ) {
 			return;
 		}
 		if ( ! defined( 'DONOTCACHEPAGE' ) ) {

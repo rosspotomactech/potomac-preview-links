@@ -1,6 +1,6 @@
 # Potomac Preview Links for WordPress
 
-**Version:** 1.0.0
+**Version:** 1.0.1
 
 **Tested up to:** WordPress 7.0.2
 
@@ -114,6 +114,12 @@ Deleting the plugin from the Plugins screen removes the `ptpl_links`, `ptpl_stat
 ---
 
 ## Changelog
+
+### 1.0.1
+
+* Security: generate preview tokens directly with `random_bytes()` (CSPRNG) so tokens cannot be intercepted by `random_password` filters.
+* Security: send `no-referrer`, `noindex`, and `nocache` headers whenever a `pt_preview` token parameter is present (even if expired or invalid), and enforce capability checks before reporting missing links.
+* Fix: validate that the target post still exists and is unpublished before renewing a link, guard `get_post_status_object()` against `null` in the admin UI, and fall back gracefully if the `mbstring` extension is unavailable.
 
 ### 1.0.0
 

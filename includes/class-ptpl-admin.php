@@ -178,7 +178,13 @@ final class PTPL_Admin {
 		check_admin_referer( 'ptpl_renew_' . $id );
 
 		$link = PTPL_Links::get( $id );
-		if ( $link && ! current_user_can( 'edit_post', (int) $link['post_id'] ) ) {
+		if ( ! $link ) {
+			if ( ! current_user_can( 'edit_posts' ) && ! current_user_can( 'edit_pages' ) ) {
+				self::deny();
+			}
+			self::finish( 'err_missing_link' );
+		}
+		if ( ! current_user_can( 'edit_post', (int) $link['post_id'] ) ) {
 			self::deny();
 		}
 		$days   = isset( $_REQUEST['days'] ) ? absint( $_REQUEST['days'] ) : 0;
@@ -191,7 +197,13 @@ final class PTPL_Admin {
 		check_admin_referer( 'ptpl_revoke_' . $id );
 
 		$link = PTPL_Links::get( $id );
-		if ( $link && ! current_user_can( 'edit_post', (int) $link['post_id'] ) ) {
+		if ( ! $link ) {
+			if ( ! current_user_can( 'edit_posts' ) && ! current_user_can( 'edit_pages' ) ) {
+				self::deny();
+			}
+			self::finish( 'err_missing_link' );
+		}
+		if ( ! current_user_can( 'edit_post', (int) $link['post_id'] ) ) {
 			self::deny();
 		}
 		PTPL_Links::revoke( $id );
@@ -363,9 +375,12 @@ final class PTPL_Admin {
 							<td>
 								<select name="post_id" id="ptpl-post">
 									<?php foreach ( $posts as $p ) : ?>
-										<?php $type = get_post_type_object( $p->post_type ); ?>
+										<?php
+										$type       = get_post_type_object( $p->post_type );
+										$status_obj = get_post_status_object( $p->post_status );
+										?>
 										<option value="<?php echo (int) $p->ID; ?>" <?php selected( $selected, $p->ID ); ?>>
-											<?php echo esc_html( sprintf( '%1$s (%2$s, %3$s)', get_the_title( $p ) ?: __( '(no title)', 'potomac-preview-links' ), $type ? $type->labels->singular_name : $p->post_type, get_post_status_object( $p->post_status )->label ) ); ?>
+											<?php echo esc_html( sprintf( '%1$s (%2$s, %3$s)', get_the_title( $p ) ?: __( '(no title)', 'potomac-preview-links' ), $type ? $type->labels->singular_name : $p->post_type, $status_obj ? $status_obj->label : $p->post_status ) ); ?>
 										</option>
 									<?php endforeach; ?>
 								</select>
@@ -412,7 +427,8 @@ final class PTPL_Admin {
 							<tr class="<?php echo $expired ? 'ptpl-expired' : ''; ?>">
 								<td>
 									<a href="<?php echo esc_url( (string) get_edit_post_link( $post->ID ) ); ?>"><?php echo esc_html( get_the_title( $post ) ?: __( '(no title)', 'potomac-preview-links' ) ); ?></a><br />
-									<span class="ptpl-meta"><?php echo esc_html( get_post_status_object( $post->post_status )->label ); ?></span>
+									<?php $status_obj = get_post_status_object( $post->post_status ); ?>
+									<span class="ptpl-meta"><?php echo esc_html( $status_obj ? $status_obj->label : $post->post_status ); ?></span>
 								</td>
 								<td><?php echo esc_html( $link['label'] ); ?></td>
 								<td><?php echo self::url_field( $link ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped in url_field(). ?></td>
