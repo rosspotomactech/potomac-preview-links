@@ -207,11 +207,20 @@ final class PTPL_Links {
 			$id = strtolower( wp_generate_password( 12, false, false ) );
 		} while ( isset( $links[ $id ] ) );
 
-		$link        = array(
+		try {
+			$token = bin2hex( random_bytes( 24 ) );
+		} catch ( \Exception $e ) {
+			$token = wp_generate_password( 40, false, false );
+		}
+
+		$clean_label = sanitize_text_field( $label );
+		$clean_label = function_exists( 'mb_substr' ) ? mb_substr( $clean_label, 0, 60 ) : substr( $clean_label, 0, 60 );
+
+		$link         = array(
 			'id'         => $id,
 			'post_id'    => $post_id,
-			'token'      => wp_generate_password( 40, false, false ),
-			'label'      => mb_substr( sanitize_text_field( $label ), 0, 60 ),
+			'token'      => $token,
+			'label'      => $clean_label,
 			'created'    => time(),
 			'created_by' => $user_id,
 			'expires'    => time() + self::clamp_days( $days ) * DAY_IN_SECONDS,
@@ -231,6 +240,16 @@ final class PTPL_Links {
 		$links = self::all();
 		if ( ! isset( $links[ $id ] ) ) {
 			return new WP_Error( 'missing_link', __( 'That preview link no longer exists.', 'potomac-preview-links' ) );
+		}
+		$post = get_post( (int) $links[ $id ]['post_id'] );
+		if ( ! $post ) {
+			return new WP_Error( 'missing', __( 'That page or post does not exist.', 'potomac-preview-links' ) );
+		}
+		if ( ! in_array( $post->post_type, self::allowed_post_types(), true ) ) {
+			return new WP_Error( 'type', __( 'Preview links are not enabled for this content type.', 'potomac-preview-links' ) );
+		}
+		if ( ! in_array( $post->post_status, self::statuses(), true ) ) {
+			return new WP_Error( 'status', __( 'Preview links can only be created for drafts, pending items and scheduled items.', 'potomac-preview-links' ) );
 		}
 		$links[ $id ]['expires'] = time() + self::clamp_days( $days ) * DAY_IN_SECONDS;
 		self::save( $links );
